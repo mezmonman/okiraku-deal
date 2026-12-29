@@ -1,0 +1,14 @@
+{
+  "name": "okiraku-deal",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "kv_namespaces": [
+    { "binding": "RANK", "id": "445b6c06eb58430ca464ee9656746333" }
+  ],
+  // オンライン対戦の部屋(無料プランでも使えるSQLite版のDurable Object)
+  "durable_objects": {
+    "bindings": [{ "name": "ROOM", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}
