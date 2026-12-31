@@ -2,13 +2,23 @@
   "name": "okiraku-deal",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "assets": {
+    "directory": "./public", "binding": "ASSETS",
+    // ページは worker.js を通して、検索用の情報と広告枠を差し込む
+    "run_worker_first": ["/", "/index.html", "/about", "/terms", "/privacy", "/contact", "/guide/*"]
+  },
+  // 運営の設定。使うものだけ入れる
+  "vars": {
+    "CONTACT": "https://forms.gle/rxyT8HibTcKFN5RX7",     // 問い合わせ先(メールアドレス、またはフォームの https:// のURL)
+    "AD_CLIENT": "",   // AdSenseのサイト運営者ID(ca-pub-数字)
+    "AD_SLOT": ""      // 広告ユニットの番号
+  },
   "kv_namespaces": [
     { "binding": "RANK", "id": "445b6c06eb58430ca464ee9656746333" }
   ],
   // オンライン対戦の部屋(無料プランでも使えるSQLite版のDurable Object)
   "durable_objects": {
-    "bindings": [{ "name": "ROOM", "class_name": "Room" }]
+    "bindings": [{ "name": "ROOM", "class_name": "Room" }, { "name": "SPORTS", "class_name": "Sports" }, { "name": "SITE", "class_name": "Site" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Sports"] }, { "tag": "v3", "new_sqlite_classes": ["Site"] }]
 }

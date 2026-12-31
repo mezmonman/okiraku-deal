@@ -1,7 +1,13 @@
 // Cloudflare Workers用。KV(RANK)はランキング、Durable Object(ROOM)はオンライン対戦の部屋
+import { handleSite } from './site.js';
+export { Sports } from './sports.js';
+export { Site } from './site.js';
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    const siteRes = await handleSite(req, env, url);
+    if (siteRes) return siteRes;
     const room = url.pathname.match(/^\/api\/room\/([A-Z0-9]{6})$/);
     if (room) {
       if (!env.ROOM) return new Response('', { status: 503 });
@@ -9,6 +15,12 @@ export default {
       const origin = req.headers.get('Origin');
       if (origin && new URL(origin).host !== url.host) return new Response('', { status: 403 });
       return env.ROOM.get(env.ROOM.idFromName(room[1])).fetch(req);
+    }
+    if (url.pathname === '/api/sports' || url.pathname.startsWith('/api/sports/')) {
+      if (!env.SPORTS) return new Response('', { status: 503 });
+      const origin = req.headers.get('Origin');
+      if (origin && new URL(origin).host !== url.host) return new Response('', { status: 403 });
+      return env.SPORTS.get(env.SPORTS.idFromName('main')).fetch(req);
     }
     // ランダムマッチング。待ち行列は '_lobby' という名前のDurable Objectが1つで管理する
     if (url.pathname === '/api/match') {
@@ -20,17 +32,19 @@ export default {
     }
     if (url.pathname !== '/api/rank') return env.ASSETS.fetch(req);
     // ブラウザで /api/rank を開くと設定状況を確認できる
-    if (req.method === 'GET') return Response.json({ worker: 'ok', kv: env.RANK ? 'ok' : 'RANKが未設定', room: env.ROOM ? 'ok' : 'ROOMが未設定' });
+    if (req.method === 'GET') return Response.json({ worker: 'ok', kv: env.RANK ? 'ok' : 'RANKが未設定', room: env.ROOM ? 'ok' : 'ROOMが未設定', sports: env.SPORTS ? 'ok' : 'SPORTSが未設定', site: env.SITE ? 'ok' : 'SITEが未設定' });
     if (req.method !== 'POST') return new Response('', { status: 405 });
     if (!env.RANK) return new Response('', { status: 503 });
     let b;
     try { b = await req.json(); } catch { return new Response('', { status: 400 }); }
     const coin = Math.floor(Number(b.coin));
     if (!/^[a-z0-9]{8,40}$/.test(b.id) || !(coin >= 0 && coin < 1e12)) return new Response('', { status: 400 });
+    // 管理画面で削除した記録は登録し直さず、一覧だけ返す
+    const banned = await env.RANK.get('ban:' + b.id);
     const me = { name: String(b.name).slice(0, 12), coin };
-    await env.RANK.put('p:' + b.id, '', { metadata: me });
+    if (!banned) await env.RANK.put('p:' + b.id, '', { metadata: me });
     const { keys } = await env.RANK.list({ prefix: 'p:' });
-    const all = keys.filter(k => k.name !== 'p:' + b.id).map(k => k.metadata).concat(me);
+    const all = keys.filter(k => k.name !== 'p:' + b.id).map(k => k.metadata).concat(banned ? [] : [me]);
     return Response.json(all.sort((x, y) => y.coin - x.coin).slice(0, 20));
   }
 };
