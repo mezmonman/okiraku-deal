@@ -670,7 +670,7 @@ const when=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',
 const pickName=(g,p)=>p==='draw'?'引き分け':g[p];
 const addCoin=n=>{coin+=n;save()};
 async function place(g,p){const amount=Math.floor(+$('spAmt').value||0);
- if(sending)return;if(amount<1||amount>coin){say('賭けるコインは1以上、持ちコイン以下にしてください');return}
+ if(sending||Object.values(bets).some(b=>b.game===g.id))return;if(amount<1||amount>coin){say('賭けるコインは1以上、持ちコイン以下にしてください');return}
  sending=true;const id=rand();
  // 先に預かって記録する。通信が切れても後の確認で返却か受付かが決まる
  bets[id]={game:g.id,label:`${g.home} 対 ${g.away}`,pick:pickName(g,p),amount,odds:g.odds[p],at:Date.now()};
@@ -708,7 +708,9 @@ function render(){if($('sp').style.display!=='block')return;$('spCoin').textCont
  for(const g of shown){const c=el('div',undefined,list);c.className='game';
   el('small',`${g.sport}・${g.league}　${when(g.start)}`,c);
   el('div',g.hs!==null&&g.as!==null?`${g.home} ${g.hs} - ${g.as} ${g.away}`:`${g.home} 対 ${g.away}`,c);
-  if(g.open)for(const p of Object.keys(g.odds)){const b=el('button',`${pickName(g,p)} ${g.odds[p]}倍`,c);b.disabled=sending;b.onclick=()=>place(g,p)}
+  const done=Object.values(bets).find(b=>b.game===g.id);
+  if(done)el('small',`予想済み: ${done.pick} に ${done.amount}コイン`,c);
+  else if(g.open)for(const p of Object.keys(g.odds)){const b=el('button',`${pickName(g,p)} ${g.odds[p]}倍`,c);b.disabled=sending;b.onclick=()=>place(g,p)}
   else el('small',g.result==='void'?'中止・返却':g.result?`結果: ${pickName(g,g.result)}`:'締め切り(結果待ち)',c)}}
 $('spClose').onclick=()=>{$('sp').style.display='none';clearInterval(timer)};
 const open_=el('button','スポーツ予想');open_.onclick=()=>{if(busy)return;$('sp').style.display='block';render();load();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load()},70000)};
