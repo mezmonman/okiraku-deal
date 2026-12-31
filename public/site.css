@@ -1,0 +1,7 @@
+.doc,.sitefoot{max-width:640px;margin:0 auto;padding:12px 16px;line-height:1.8}
+body{margin:0;background:#123b32;color:#f7f1df;font-family:system-ui,"Hiragino Sans",sans-serif}
+.doc a,.sitefoot a{color:#f2c14e}.sitefoot{text-align:center;font-size:.85rem}.sitefoot a{display:inline-block;margin:0 6px}
+.doc table{border-collapse:collapse;width:100%}.doc th,.doc td{border:1px solid #5b7d72;padding:6px;text-align:left}
+.doc .cta{display:inline-block;background:#f2c14e;color:#221a05;font-weight:700;padding:10px 18px;border-radius:6px;text-decoration:none}
+#sitebox{text-align:left}#sitebox p,#sitebox h2{text-align:center}#sitebox ul{font-size:.9rem}
+.adslot{margin:20px 0;min-height:100px;text-align:center}

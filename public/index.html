@@ -1,8 +1,16 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>丁半横丁 チンチロとパチンコ</title>
-<meta name="claude:search" content="チンチロとブラックジャックをCPUとゲーム内コインで対戦するブラウザゲーム。広告枠の再生中にアナログ風パチンコを打ってコインを増減できる。">
+<title>丁半横丁｜無料チンチロ・オンライン対戦ゲーム</title>
+<meta name="description" content="登録なし・無料で遊べるブラウザゲーム「丁半横丁」。チンチロ、ポーカー、パチンコに、友達とのオンライン対戦やスポーツの勝敗予想も。コインは遊び用で、換金はできません。">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="丁半横丁">
+<meta property="og:title" content="丁半横丁｜無料チンチロ・オンライン対戦ゲーム">
+<meta property="og:description" content="登録なし・無料で遊べるブラウザゲーム「丁半横丁」。チンチロ、ポーカー、パチンコに、友達とのオンライン対戦やスポーツの勝敗予想も。コインは遊び用で、換金はできません。">
+<meta name="claude:search" content="チンチロとブラックジャックをCPUとゲーム内コインで対戦するブラウザゲーム。補充タイム中にアナログ風パチンコを打ってコインを増減できる。">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
 body{margin:0;background:#123b32;color:#f7f1df;font-family:system-ui,"Hiragino Sans",sans-serif;text-align:center}
@@ -33,10 +41,10 @@ canvas{width:100%;max-width:360px;background:#e8dcc0;border-radius:50% 50% 12px 
 <button id="play">サイコロを振る</button>
 <div id="bjActions" hidden><button id="hit">ヒット</button><button id="stand">スタンド</button><button id="double">ダブルダウン</button><button id="split">スプリット</button><button id="surrender">サレンダー</button></div>
 <div id="pokerActions" hidden><button id="check">チェック</button><button id="pBet">ベット</button><button id="call">コール</button><button id="raise">レイズ</button><button id="fold">フォールド</button><button id="pAllin">オールイン</button></div>
-<div><button id="adb">広告を見てコイン補充</button></div>
+<div><button id="adb">パチンコでコイン補充</button></div>
 </main>
 <div id="ad">
-<div id="screen"><b>広告(サンプル枠)</b><div>残り <span id="sec"></span> 秒</div><div>動画ポイント <b id="rw"></b> ／ 保有コイン <b id="wallet"></b></div></div>
+<div id="screen"><b>コイン補充タイム</b><div>残り <span id="sec"></span> 秒</div><div>補充ポイント <b id="rw"></b> ／ 保有コイン <b id="wallet"></b></div></div>
 <select id="kind"><option value="hane">羽根もの「かもめ」</option><option value="ippatsu">一発台「天下一穴」</option><option value="yaku">役物機「回転城」</option><option value="numa">超難関「底なし淵」</option></select>
 <div id="info"></div>
 <canvas id="cv" width="360" height="420"></canvas>
@@ -264,7 +272,7 @@ $('kind').onchange=setup;
 $('fire').onclick=()=>{if(!firing){if(walletMode?coin<20:reward<20){if(!walletMode)askWalletChoice();else flash=['保有コイン不足',90];return}choicePending=false;$('walletChoice').hidden=true;firing=true}else firing=false;$('fire').textContent=firing?'打つのをやめる':'打ち始める(1球20ポイント)'};
 $('useWallet').onclick=()=>{if(coin<20)return;walletMode=true;choicePending=false;$('walletChoice').hidden=true;firing=true;$('fire').textContent='打つのをやめる'};
 $('stopPachinko').onclick=()=>{firing=false;walletMode=false;choicePending=false;$('walletChoice').hidden=true;$('fire').textContent='打ち始める(1球20ポイント)'};
-$('close').onclick=()=>{firing=false;walletMode=false;choicePending=false;$('walletChoice').hidden=true;cancelAnimationFrame(raf);clearInterval(clock);const payout=reward;coin+=payout;reward=0;save();$('ad').style.display='none';$('msg').textContent=`残り動画ポイント・獲得分 ${payout}コインを受け取りました`};
+$('close').onclick=()=>{firing=false;walletMode=false;choicePending=false;$('walletChoice').hidden=true;cancelAnimationFrame(raf);clearInterval(clock);const payout=reward;coin+=payout;reward=0;save();$('ad').style.display='none';$('msg').textContent=`残り補充ポイント・獲得分 ${payout}コインを受け取りました`};
 tab(0);save();
 </script><style>
 #t3,#t4,#t5{background:transparent;color:#f7f1df;border:2px solid #f2c14e}#t3[aria-pressed=true],#t4[aria-pressed=true],#t5[aria-pressed=true]{background:#f2c14e;color:#221a05;opacity:1}
@@ -332,7 +340,7 @@ $('helpBtn').onclick=()=>{$('dbody').innerHTML=`<h3>遊び方</h3>
 <p><b>ルーレット</b> 0〜36。赤・黒・奇数・偶数は1倍、数字1点は35倍。0は赤黒奇偶すべて外れ。</p>
 <p><b>スロット</b> 3つ揃いで7は50倍、★は20倍、🔔は10倍、🍒は8倍、🍋は5倍(賭け額込みの払戻)。🍒2つは2倍払戻。</p>
 <p><b>バカラ</b> 合計の下1桁が9に近い方が勝ち。プレイヤー1倍、バンカー0.95倍、タイ8倍。</p>
-<p><b>パチンコ</b> 広告中に1球20で打つ。羽根もの:始動口で羽根が開き、役物でVに入るとボーナス。一発台:一穴とチューリップ。役物機:チャッカーで液晶抽選、大当たりでアタッカー開放。台を選ぶと詳しい説明と配当が出る。底なし淵:スルーを通し三段クルーンの金穴を全て抜けると蓄積金。</p>`;open()};
+<p><b>パチンコ</b> 補充タイム中に1球20で打つ。羽根もの:始動口で羽根が開き、役物でVに入るとボーナス。一発台:一穴とチューリップ。役物機:チャッカーで液晶抽選、大当たりでアタッカー開放。台を選ぶと詳しい説明と配当が出る。底なし淵:スルーを通し三段クルーンの金穴を全て抜けると蓄積金。</p>`;open()};
 /* ルーレット・スロット・バカラ */
 ['ルーレット','スロット','バカラ'].forEach((name,i)=>{const b=document.createElement('button');b.id='t'+(i+3);b.textContent=name;b.onclick=()=>tab(i+3);$('t2').parentNode.appendChild(b)});
 const pick=document.createElement('select');pick.id='pick';pick.hidden=true;$('play').before(pick);
@@ -629,5 +637,89 @@ const back=(pend&&pend.room)||invited;
 if(/^[A-Z0-9]{6}$/.test(back)){open_();enter(back,!!(pend&&pend.pub));history.replaceState(null,'',location.pathname)}
 }
 </script>
+<!-- スポーツ予想 -->
+<style>
+#sp{display:none;position:fixed;inset:0;background:#123b32;overflow:auto;z-index:2;padding:calc(env(safe-area-inset-top,0px) + 48px) 12px 24px}
+#sp .box{max-width:420px;margin:auto}#sp input{font:inherit;padding:8px;border-radius:6px;border:0;width:110px}
+#sp .game{background:#0d2b24;border-radius:10px;padding:8px;margin:10px 0}#sp .game button{font-size:.85rem;margin:4px 2px}
+#sp small{opacity:.8}#sp .on{outline:3px solid #fff}
+</style>
+<div id="sp"><div class="box">
+<h1>スポーツ予想</h1>
+<div class="coin">持ちコイン <b id="spCoin"></b></div>
+<p><small>遊び用のコインで勝敗を予想します。コインは現金や景品に交換できません。</small></p>
+<div>賭けるコイン <input id="spAmt" type="number" min="1" step="1" value="100"></div>
+<p id="spStatus" role="status"></p>
+<div id="spTabs"></div>
+<div id="spMine"></div>
+<div id="spList"></div>
+<p><small>試合データ: TheSportsDB。結果の反映には時間がかかることがあります。日時は端末の時刻です。</small></p>
+<div><button id="spClose">閉じる</button></div>
+</div></div>
+<script>
+{
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let bets=get('sp_bets',{}),history_=get('sp_history',[]),games=[],tab='すべて',timer,sending=false,syncing=false;
+const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>(x%36).toString(36)).join('');
+const uid=()=>{let v;try{v=localStorage.getItem('uid')}catch(e){}if(!v){v=get('sp_uid',null)||rand();put('sp_uid',v)}return v};
+const el=(tag,text,parent)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.appendChild(e);return e};
+const say=t=>$('spStatus').textContent=t;
+const api=async(path,body)=>{const r=await fetch('/api/sports'+path,body&&{method:'POST',body:JSON.stringify(body)});const d=await r.json().catch(()=>null);return{ok:r.ok&&!!d,status:r.status,d}};
+const when=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
+const pickName=(g,p)=>p==='draw'?'引き分け':g[p];
+const addCoin=n=>{coin+=n;save()};
+async function place(g,p){const amount=Math.floor(+$('spAmt').value||0);
+ if(sending)return;if(amount<1||amount>coin){say('賭けるコインは1以上、持ちコイン以下にしてください');return}
+ sending=true;const id=rand();
+ // 先に預かって記録する。通信が切れても後の確認で返却か受付かが決まる
+ bets[id]={game:g.id,label:`${g.home} 対 ${g.away}`,pick:pickName(g,p),amount,odds:g.odds[p],at:Date.now()};
+ if(!put('sp_bets',bets)){delete bets[id];sending=false;say('この端末では予想を保存できません');return}
+ addCoin(-amount);render();
+ try{const r=await api('/bet',{uid:uid(),betId:id,game:g.id,pick:p,amount});
+  if(r.ok)say(`受け付けました: ${pickName(g,p)} に ${amount}コイン`);
+  else if(r.status<500&&r.d){delete bets[id];put('sp_bets',bets);addCoin(amount);say(r.d.error)}
+  else say('通信に失敗しました。あとで自動で確認します')
+ }catch(e){say('通信に失敗しました。あとで自動で確認します')}
+ sending=false;render()}
+async function sync(){const ids=Object.keys(bets);if(!ids.length||syncing||sending)return;syncing=true;
+ try{const r=await api('/sync',{uid:uid(),ids});
+  if(r.ok)for(const[id,s]of Object.entries(r.d.bets)){const b=bets[id];if(!b)continue;
+   const lost=s.state==='unknown'&&Date.now()-b.at>60000;
+   if(s.state!=='done'&&!lost)continue;
+   const pay=lost?b.amount:s.payout;delete bets[id];put('sp_bets',bets);addCoin(pay);
+   history_=[{...b,pay,back:lost||s.result==='void'},...history_].slice(0,20);put('sp_history',history_)}
+ }catch(e){}syncing=false}
+async function load(){if(!Object.keys(bets).length&&!games.length)say('読み込み中…');
+ try{await sync();const r=await api('');if(!r.ok)throw 0;games=r.d.games;
+  say(r.d.error||(games.length?'':'今は予定の試合がありません。少し待つと増えることがあります'))}
+ catch(e){say('試合データに接続できません')}render()}
+function render(){if($('sp').style.display!=='block')return;$('spCoin').textContent=coin;
+ const tabs=$('spTabs');tabs.textContent='';
+ for(const t of['すべて',...new Set(['野球','サッカー','バスケ','格闘技',...games.map(g=>g.sport)])]){const b=el('button',t,tabs);b.className=t===tab?'on':'';b.onclick=()=>{tab=t;render()}}
+ const mine=$('spMine');mine.textContent='';
+ const open=Object.values(bets);
+ if(open.length){el('h3','結果待ち',mine);for(const b of open)el('p',`${b.label}: ${b.pick} に ${b.amount}コイン(${b.odds}倍)`,mine)}
+ if(history_.length){const d=el('details',undefined,mine);d.open=true;el('summary','最近の結果',d);
+  for(const h of history_.slice(0,5))el('p',`${h.label}: ${h.back?'返却':h.pay?'的中':'外れ'} ${h.pay-h.amount>0?'+':''}${h.pay-h.amount}コイン`,d)}
+ const list=$('spList');list.textContent='';
+ const shown=games.filter(g=>tab==='すべて'||g.sport===tab).sort((a,b)=>(b.open-a.open)||(a.open?a.start-b.start:b.start-a.start));
+ if(games.length&&!shown.length)el('p','この競技の試合は今はありません',list);
+ for(const g of shown){const c=el('div',undefined,list);c.className='game';
+  el('small',`${g.sport}・${g.league}　${when(g.start)}`,c);
+  el('div',g.hs!==null&&g.as!==null?`${g.home} ${g.hs} - ${g.as} ${g.away}`:`${g.home} 対 ${g.away}`,c);
+  if(g.open)for(const p of Object.keys(g.odds)){const b=el('button',`${pickName(g,p)} ${g.odds[p]}倍`,c);b.disabled=sending;b.onclick=()=>place(g,p)}
+  else el('small',g.result==='void'?'中止・返却':g.result?`結果: ${pickName(g,g.result)}`:'締め切り(結果待ち)',c)}}
+$('spClose').onclick=()=>{$('sp').style.display='none';clearInterval(timer)};
+const open_=el('button','スポーツ予想');open_.onclick=()=>{if(busy)return;$('sp').style.display='block';render();load();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load()},70000)};
+document.querySelector('main p').before(open_);
+sync();
+}
+</script>
+<link rel="stylesheet" href="/site.css">
+<section id="sitebox" class="doc"><div id="news"></div><p><button id="share" type="button">このサイトを共有</button></p>
+<h2>遊び方</h2><ul><li><a href="/guide/chinchiro">チンチロの遊び方</a></li><li><a href="/guide/blackjack">ブラックジャックの遊び方</a></li><li><a href="/guide/poker">ポーカーの遊び方</a></li><li><a href="/guide/casino">ルーレット・スロット・バカラの遊び方</a></li><li><a href="/guide/pachinko">パチンコの遊び方</a></li><li><a href="/guide/online">オンライン対戦の遊び方</a></li><li><a href="/guide/sports">スポーツ予想の遊び方</a></li></ul><div class="adslot"></div></section>
+<footer class="sitefoot"><nav><a href="/">ゲームで遊ぶ</a> <a href="/about">このサイトについて</a> <a href="/terms">利用規約</a> <a href="/privacy">プライバシー</a> <a href="/contact">お問い合わせ</a></nav><p><small>コインは遊び用です。現金や景品には交換できません。</small></p></footer>
+<script src="/site.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9cda240dbf4449abbb897678bf9b16d4"}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>

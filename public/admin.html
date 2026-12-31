@@ -1,0 +1,30 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>サイトの管理</title>
+<style>body{font:16px sans-serif;max-width:480px;margin:auto;padding:12px}input,button,select{font:inherit;margin:3px;padding:6px}.g{border-top:1px solid #ccc;padding:8px 0}</style>
+<h1>サイトの管理</h1>
+<p>管理キー <input id="key" type="password"><button id="load">読み込む</button></p>
+<h2>お知らせ</h2>
+<div><input id="ntext" maxlength="200" placeholder="本文" style="width:70%"><button id="nadd">掲載</button></div><div id="nlist"></div>
+<h2>利用状況(直近14日・回数)</h2><div style="overflow-x:auto"><table id="stats" border="1" cellpadding="4"></table></div>
+<h2>ランキング管理</h2><div id="rank"></div>
+<h2>試合を追加</h2>
+<div><input id="sport" value="格闘技" placeholder="競技"><input id="league" placeholder="大会名"><input id="home" placeholder="選手・チーム1"><input id="away" placeholder="選手・チーム2"><input id="start" type="datetime-local"><label><input id="draw" type="checkbox">引き分けも選べる</label><button id="add">追加</button></div>
+<p id="msg" role="status"></p><div id="list"></div>
+<script>
+const $=i=>document.getElementById(i);
+async function call(body){const r=await fetch('/api/sports/admin',{method:'POST',headers:{Authorization:'Bearer '+$('key').value},body:JSON.stringify(body)});const d=await r.json().catch(()=>({error:'接続できません'}));
+ if(!r.ok){$('msg').textContent=d.error;return false}$('msg').textContent='';show(d.games);return true}
+function show(games){$('list').textContent='';for(const g of games){const d=document.createElement('div');d.className='g';d.textContent=`${new Date(g.start).toLocaleString('ja-JP')} ${g.league} ${g.home} 対 ${g.away} ${g.result?'［確定: '+(g.result==='void'?'中止':g.result==='draw'?'引き分け':g[g.result])+'］':''}`;
+ if(!g.result){d.appendChild(document.createElement('br'));for(const[v,t]of[['home',g.home+' の勝ち'],['away',g.away+' の勝ち'],...('draw'in g.odds?[['draw','引き分け']]:[]),['void','中止(返却)']]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(confirm(t+'で確定しますか？あとから変更できません'))call({action:'result',id:g.id,result:v})};d.appendChild(b)}}
+ $('list').appendChild(d)}}
+async function siteCall(body){const r=await fetch('/api/admin',{method:'POST',headers:{Authorization:'Bearer '+$('key').value},body:JSON.stringify(body)});const d=await r.json().catch(()=>({error:'接続できません'}));
+ if(!r.ok){$('msg').textContent=d.error;return false}if(d.news)showSite(d);if(d.rank)showRank(d.rank);return true}
+const el=(t,text,p)=>{const e=document.createElement(t);if(text!==undefined)e.textContent=text;p.appendChild(e);return e};
+function showSite(d){$('nlist').textContent='';for(const n of d.news){const p=el('p',n.date+' '+n.text+' ',$('nlist'));el('button','削除',p).onclick=()=>siteCall({action:'news_del',id:n.id})}
+ const cols=[['view','表示'],['chin','チンチロ'],['bj','BJ'],['poker','ポーカー'],['rl','ルーレット'],['slot','スロット'],['bac','バカラ'],['pachinko','パチンコ'],['online','対戦'],['sports','予想'],['share','共有']];
+ $('stats').textContent='';const h=el('tr',undefined,$('stats'));for(const t of['日付',...cols.map(c=>c[1])])el('th',t,h);
+ for(const s of d.stats){const tr=el('tr',undefined,$('stats'));el('td',s.date,tr);for(const[k]of cols)el('td',s[k]||0,tr)}}
+function showRank(list){$('rank').textContent=list.length?'':'記録はありません';for(const x of list){const p=el('p',x.name+'　'+x.coin+'コイン ',$('rank'));el('button','削除して禁止',p).onclick=()=>{if(confirm(x.name+' をランキングから削除して、今後の登録も止めますか？'))siteCall({action:'rank_del',id:x.id})}}}
+$('nadd').onclick=async()=>{if(await siteCall({action:'news_add',text:$('ntext').value}))$('ntext').value=''};
+$('load').onclick=async()=>{if(await call({action:'list'})){await siteCall({action:'stats'});await siteCall({action:'rank_list'})}};
+$('add').onclick=async()=>{if(await call({action:'add',sport:$('sport').value,league:$('league').value,home:$('home').value,away:$('away').value,start:new Date($('start').value).getTime(),draw:$('draw').checked}))$('home').value=$('away').value=''};
+</script></html>
